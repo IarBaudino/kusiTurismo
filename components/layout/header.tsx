@@ -13,6 +13,7 @@ const navLinks = [
   { href: "/excursiones", label: "Excursiones" },
   { href: "/paquetes", label: "Paquetes" },
   { href: "/viajes-grupales", label: "Viajes grupales" },
+  { href: "/blog", label: "Blog" },
   { href: "/#sobre-nosotros", label: "Quiénes somos" },
   { href: "/#consulta", label: "Contacto" },
 ];

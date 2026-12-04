@@ -38,8 +38,8 @@ export function getAdminAuth(): Auth | null {
 
 export function isFirebaseAdminConfigured(): boolean {
   return Boolean(
-    process.env.FIREBASE_ADMIN_PROJECT_ID &&
-      process.env.FIREBASE_ADMIN_CLIENT_EMAIL &&
-      process.env.FIREBASE_ADMIN_PRIVATE_KEY
+    process.env.FIREBASE_ADMIN_PROJECT_ID?.trim() &&
+      process.env.FIREBASE_ADMIN_CLIENT_EMAIL?.trim() &&
+      process.env.FIREBASE_ADMIN_PRIVATE_KEY?.trim()
   );
 }

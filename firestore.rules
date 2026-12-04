@@ -70,5 +70,10 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isAdmin();
     }
+
+    match /articles/{articleId} {
+      allow read: if resource.data.published == true;
+      allow write: if isAdmin();
+    }
   }
 }

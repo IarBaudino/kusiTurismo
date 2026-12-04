@@ -33,13 +33,6 @@ export type AdminMediaUploadResult = {
   error?: string;
 };
 
-function getAdminUploadHeaders(): HeadersInit {
-  const headers: HeadersInit = {};
-  const key = process.env.NEXT_PUBLIC_ADMIN_UPLOAD_KEY;
-  if (key) headers["x-admin-upload-key"] = key;
-  return headers;
-}
-
 async function uploadImageViaApi(
   file: File,
   folder: StorageFolder,
@@ -110,7 +103,6 @@ async function uploadImageViaApi(
 
   const res = await fetch("/api/upload-image", {
     method: "POST",
-    headers: getAdminUploadHeaders(),
     body: formData,
   });
 
@@ -145,7 +137,6 @@ async function uploadVideoViaSignedUrl(
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      ...getAdminUploadHeaders(),
     },
     body: JSON.stringify({
       folder,

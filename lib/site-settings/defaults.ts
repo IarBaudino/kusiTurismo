@@ -4,7 +4,7 @@ import type { SiteSettings } from "@/types/site-settings";
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   hero: {
     eyebrow: "Turismo Comunitario",
-    title: "Kusi significa alegría",
+    title: "Kusi",
     subtitle:
       "Unimos viajeros con comunidades indígenas, campesinas y locales de cada territorio.",
     ctaPrimaryLabel: "Ver experiencias",

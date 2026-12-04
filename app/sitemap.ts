@@ -2,13 +2,15 @@ import type { MetadataRoute } from "next";
 import { getAppUrl } from "@/config/brand";
 import { getActiveServices } from "@/features/excursions/lib/get-services";
 import { getActivePackages } from "@/features/packages/lib/get-packages";
+import { getPublishedArticles } from "@/features/blog/lib/get-articles";
 
 const appUrl = getAppUrl();
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [services, packages] = await Promise.all([
+  const [services, packages, articles] = await Promise.all([
     getActiveServices().catch(() => []),
     getActivePackages().catch(() => []),
+    getPublishedArticles().catch(() => []),
   ]);
 
   const now = new Date();
@@ -32,6 +34,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       priority: 0.85,
     },
+    {
+      url: `${appUrl}/blog`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    },
   ];
 
   const excursionRoutes: MetadataRoute.Sitemap = services.map((service) => ({
@@ -48,5 +56,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.75,
   }));
 
-  return [...staticRoutes, ...excursionRoutes, ...packageRoutes];
+  const articleRoutes: MetadataRoute.Sitemap = articles.map((article) => ({
+    url: `${appUrl}/blog/${article.slug}`,
+    lastModified: article.updatedAt ? new Date(article.updatedAt) : now,
+    changeFrequency: "monthly" as const,
+    priority: 0.65,
+  }));
+
+  return [...staticRoutes, ...excursionRoutes, ...packageRoutes, ...articleRoutes];
 }

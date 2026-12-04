@@ -28,6 +28,7 @@ const footerLinks = [
   { href: "/excursiones", label: "Excursiones" },
   { href: "/paquetes", label: "Paquetes" },
   { href: "/viajes-grupales", label: "Viajes grupales" },
+  { href: "/blog", label: "Blog" },
   { href: "/#sobre-nosotros", label: "Quiénes somos" },
   { href: "/#consulta", label: "Consultas" },
   { href: "/admin", label: "Administración" },

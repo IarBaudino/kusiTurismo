@@ -4,6 +4,8 @@ Repo base para copiar en cada cliente: catálogo de excursiones y paquetes, rese
 
 Para levantar una agencia nueva, seguí [docs/NUEVA-AGENCIA.md](docs/NUEVA-AGENCIA.md).
 
+El contraste con lo pactado para Kusi está en [docs/AVANCE-PROPUESTA-KUSI.md](docs/AVANCE-PROPUESTA-KUSI.md).
+
 La identidad (nombre, ciudad, WhatsApp, SEO, colores) vive en `config/brand.ts` y se configura con variables `NEXT_PUBLIC_BRAND_*`. Los textos de marketing se editan en `/admin/contenido`.
 
 ## Stack
