@@ -8,14 +8,19 @@ async function fetchActiveFromFirestore(): Promise<Service[]> {
   const db = getAdminFirestore();
   if (!db) return [];
 
-  const snapshot = await db
-    .collection(SERVICES_COLLECTION)
-    .where("active", "==", true)
-    .get();
+  try {
+    const snapshot = await db
+      .collection(SERVICES_COLLECTION)
+      .where("active", "==", true)
+      .get();
 
-  return snapshot.docs
-    .map((doc) => mapFirestoreService(doc.id, doc.data()))
-    .sort((a, b) => a.title.localeCompare(b.title, "es"));
+    return snapshot.docs
+      .map((doc) => mapFirestoreService(doc.id, doc.data()))
+      .sort((a, b) => a.title.localeCompare(b.title, "es"));
+  } catch (error) {
+    console.error("[services] no se pudieron listar", error);
+    return [];
+  }
 }
 
 /** Solo Firestore — sin datos demo ni fallback. */

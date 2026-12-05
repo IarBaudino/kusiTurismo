@@ -29,10 +29,16 @@ export async function getActiveGroupTrips(): Promise<GroupTrip[]> {
   const db = getAdminFirestore();
   if (!db) return [];
 
-  const snapshot = await db
-    .collection(GROUP_TRIPS_COLLECTION)
-    .where("active", "==", true)
-    .get();
+  let snapshot;
+  try {
+    snapshot = await db
+      .collection(GROUP_TRIPS_COLLECTION)
+      .where("active", "==", true)
+      .get();
+  } catch (error) {
+    console.error("[group-trips] no se pudieron listar", error);
+    return [];
+  }
 
   const today = todayYmd();
   return snapshot.docs

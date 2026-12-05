@@ -16,8 +16,12 @@ type Props = { params: Promise<{ slug: string }> };
 const appUrl = getAppUrl();
 
 export async function generateStaticParams() {
-  const articles = await getPublishedArticles();
-  return articles.map((article) => ({ slug: article.slug }));
+  try {
+    const articles = await getPublishedArticles();
+    return articles.map((article) => ({ slug: article.slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

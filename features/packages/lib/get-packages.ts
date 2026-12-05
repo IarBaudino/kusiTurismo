@@ -12,14 +12,19 @@ export async function getActivePackages(): Promise<ExcursionPackage[]> {
   const db = getAdminFirestore();
   if (!db) return [];
 
-  const snapshot = await db
-    .collection(PACKAGES_COLLECTION)
-    .where("active", "==", true)
-    .get();
+  try {
+    const snapshot = await db
+      .collection(PACKAGES_COLLECTION)
+      .where("active", "==", true)
+      .get();
 
-  return snapshot.docs
-    .map((doc) => mapFirestorePackage(doc.id, doc.data()))
-    .sort((a, b) => a.title.localeCompare(b.title, "es"));
+    return snapshot.docs
+      .map((doc) => mapFirestorePackage(doc.id, doc.data()))
+      .sort((a, b) => a.title.localeCompare(b.title, "es"));
+  } catch (error) {
+    console.error("[packages] no se pudieron listar", error);
+    return [];
+  }
 }
 
 function byHomeOrderThenTitle(
