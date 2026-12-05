@@ -18,7 +18,10 @@ export const authOptions: NextAuthOptions = {
         if (!idToken) return null;
 
         const auth = getAdminAuth();
-        if (!auth) return null;
+        if (!auth) {
+          console.error("[auth] Firebase Admin no inicializó; revisá FIREBASE_ADMIN_*");
+          return null;
+        }
 
         try {
           const decoded = await auth.verifyIdToken(idToken);
@@ -34,7 +37,9 @@ export const authOptions: NextAuthOptions = {
             name: profile.name,
             role: profile.role,
           };
-        } catch {
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          console.error("[auth] credentials 401:", message);
           return null;
         }
       },

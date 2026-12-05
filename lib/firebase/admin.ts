@@ -6,6 +6,11 @@ let adminApp: App | null = null;
 let adminInitFailed = false;
 let adminAuthRejected = false;
 
+function wrapPemBody(type: string, body: string): string {
+  const wrapped = body.match(/.{1,64}/g)?.join("\n") ?? body;
+  return `-----BEGIN ${type}-----\n${wrapped}\n-----END ${type}-----\n`;
+}
+
 function normalizePrivateKey(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   let key = raw.trim();
@@ -15,7 +20,15 @@ function normalizePrivateKey(raw: string | undefined): string | undefined {
   ) {
     key = key.slice(1, -1).trim();
   }
-  key = key.replace(/\\n/g, "\n");
+  key = key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+
+  const pem = key.match(
+    /-----BEGIN ([A-Z ]+)-----([A-Za-z0-9+/=\s]+)-----END \1-----/
+  );
+  if (pem) {
+    return wrapPemBody(pem[1]!, pem[2]!.replace(/\s+/g, ""));
+  }
+
   return key || undefined;
 }
 
