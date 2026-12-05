@@ -13,20 +13,19 @@ function wrapPemBody(type: string, body: string): string {
 
 function normalizePrivateKey(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
-  let key = raw.trim();
-  if (
-    (key.startsWith('"') && key.endsWith('"')) ||
-    (key.startsWith("'") && key.endsWith("'"))
-  ) {
-    key = key.slice(1, -1).trim();
+  let key = raw.trim().replace(/^\uFEFF/, "");
+  key = key.replace(/^['"]+/, "").replace(/['"]+$/, "").trim();
+  for (let i = 0; i < 4; i += 1) {
+    key = key.replace(/\\n/g, "\n");
   }
-  key = key.replace(/\\n/g, "\n").replace(/\r\n/g, "\n");
+  key = key.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
-  const pem = key.match(
-    /-----BEGIN ([A-Z ]+)-----([A-Za-z0-9+/=\s]+)-----END \1-----/
-  );
+  const pem = key.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
   if (pem) {
-    return wrapPemBody(pem[1]!, pem[2]!.replace(/\s+/g, ""));
+    const body = pem[2]!.replace(/[^A-Za-z0-9+/=]/g, "");
+    if (body.length >= 100) {
+      return wrapPemBody(pem[1]!, body);
+    }
   }
 
   return key || undefined;
