@@ -1,6 +1,11 @@
 import type { Service } from "@/types";
 import { mapFirestoreService } from "@/features/excursions/lib/firestore-mapper";
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getAdminFirestore,
+  isFirebaseAdminConfigured,
+  noteFirebaseAdminQueryError,
+  readAdminFirestore,
+} from "@/lib/firebase/admin";
 
 export const SERVICES_COLLECTION = "services";
 
@@ -18,7 +23,7 @@ async function fetchActiveFromFirestore(): Promise<Service[]> {
       .map((doc) => mapFirestoreService(doc.id, doc.data()))
       .sort((a, b) => a.title.localeCompare(b.title, "es"));
   } catch (error) {
-    console.error("[services] no se pudieron listar", error);
+    noteFirebaseAdminQueryError(error);
     return [];
   }
 }
@@ -47,26 +52,18 @@ export async function getHomeFeaturedServices(limit = 6): Promise<Service[]> {
 }
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
-  if (!isFirebaseAdminConfigured()) {
-    return null;
-  }
+  return readAdminFirestore(null, async (db) => {
+    const snapshot = await db
+      .collection(SERVICES_COLLECTION)
+      .where("slug", "==", slug)
+      .where("active", "==", true)
+      .limit(1)
+      .get();
 
-  const db = getAdminFirestore();
-  if (!db) return null;
-
-  const snapshot = await db
-    .collection(SERVICES_COLLECTION)
-    .where("slug", "==", slug)
-    .where("active", "==", true)
-    .limit(1)
-    .get();
-
-  if (snapshot.empty) {
-    return null;
-  }
-
-  const doc = snapshot.docs[0]!;
-  return mapFirestoreService(doc.id, doc.data());
+    if (snapshot.empty) return null;
+    const doc = snapshot.docs[0]!;
+    return mapFirestoreService(doc.id, doc.data());
+  });
 }
 
 export async function getAllServicesAdmin(): Promise<Service[]> {

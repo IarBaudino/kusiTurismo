@@ -1,4 +1,8 @@
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getAdminFirestore,
+  isFirebaseAdminConfigured,
+  noteFirebaseAdminQueryError,
+} from "@/lib/firebase/admin";
 import type { Article } from "@/types/article";
 import {
   ARTICLES_COLLECTION,
@@ -30,7 +34,7 @@ export async function getPublishedArticles(): Promise<Article[]> {
       .filter((article) => article.slug && article.title)
       .sort(byNewest);
   } catch (error) {
-    console.error("[articles] no se pudieron listar", error);
+    noteFirebaseAdminQueryError(error);
     return [];
   }
 }
@@ -52,7 +56,7 @@ export async function getPublishedArticleBySlug(slug: string): Promise<Article |
     const doc = snapshot.docs[0]!;
     return mapFirestoreArticle(doc.id, doc.data());
   } catch (error) {
-    console.error("[articles] no se pudo leer por slug", error);
+    noteFirebaseAdminQueryError(error);
     return null;
   }
 }
@@ -68,7 +72,7 @@ export async function getAllArticlesAdmin(): Promise<Article[]> {
       .map((doc) => mapFirestoreArticle(doc.id, doc.data()))
       .sort(byNewest);
   } catch (error) {
-    console.error("[articles] no se pudieron listar (admin)", error);
+    noteFirebaseAdminQueryError(error);
     return [];
   }
 }
@@ -82,7 +86,7 @@ export async function getArticleByIdAdmin(id: string): Promise<Article | null> {
     if (!doc.exists) return null;
     return mapFirestoreArticle(id, doc.data()!);
   } catch (error) {
-    console.error("[articles] no se pudo leer por id", error);
+    noteFirebaseAdminQueryError(error);
     return null;
   }
 }

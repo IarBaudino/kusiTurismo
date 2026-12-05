@@ -1,4 +1,8 @@
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getAdminFirestore,
+  isFirebaseAdminConfigured,
+  readAdminFirestore,
+} from "@/lib/firebase/admin";
 import type { GoogleReviewItem, GoogleReviewsCache } from "@/types/catalog";
 
 export const GOOGLE_REVIEWS_COLLECTION = "googleReviewsCache";
@@ -9,22 +13,20 @@ export function isGooglePlacesConfigured(): boolean {
 }
 
 export async function getCachedGoogleReviews(): Promise<GoogleReviewsCache | null> {
-  if (!isFirebaseAdminConfigured()) return null;
-  const db = getAdminFirestore();
-  if (!db) return null;
+  return readAdminFirestore(null, async (db) => {
+    const doc = await db.collection(GOOGLE_REVIEWS_COLLECTION).doc(GOOGLE_REVIEWS_DOC).get();
+    if (!doc.exists) return null;
 
-  const doc = await db.collection(GOOGLE_REVIEWS_COLLECTION).doc(GOOGLE_REVIEWS_DOC).get();
-  if (!doc.exists) return null;
-
-  const data = doc.data()!;
-  return {
-    placeId: typeof data.placeId === "string" ? data.placeId : "",
-    rating: typeof data.rating === "number" ? data.rating : undefined,
-    userRatingsTotal:
-      typeof data.userRatingsTotal === "number" ? data.userRatingsTotal : undefined,
-    reviews: Array.isArray(data.reviews) ? (data.reviews as GoogleReviewItem[]) : [],
-    updatedAt: data.updatedAt?.toDate?.() ?? data.updatedAt ?? new Date(),
-  };
+    const data = doc.data()!;
+    return {
+      placeId: typeof data.placeId === "string" ? data.placeId : "",
+      rating: typeof data.rating === "number" ? data.rating : undefined,
+      userRatingsTotal:
+        typeof data.userRatingsTotal === "number" ? data.userRatingsTotal : undefined,
+      reviews: Array.isArray(data.reviews) ? (data.reviews as GoogleReviewItem[]) : [],
+      updatedAt: data.updatedAt?.toDate?.() ?? data.updatedAt ?? new Date(),
+    };
+  });
 }
 
 type PlacesNewReview = {

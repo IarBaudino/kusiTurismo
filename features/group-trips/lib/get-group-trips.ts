@@ -1,4 +1,9 @@
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getAdminFirestore,
+  isFirebaseAdminConfigured,
+  noteFirebaseAdminQueryError,
+  readAdminFirestore,
+} from "@/lib/firebase/admin";
 import type { GroupTrip } from "@/types/catalog";
 import {
   mapFirestoreGroupTrip,
@@ -36,7 +41,7 @@ export async function getActiveGroupTrips(): Promise<GroupTrip[]> {
       .where("active", "==", true)
       .get();
   } catch (error) {
-    console.error("[group-trips] no se pudieron listar", error);
+    noteFirebaseAdminQueryError(error);
     return [];
   }
 
@@ -53,20 +58,18 @@ export async function getHomeFeaturedGroupTrips(limit = 6): Promise<GroupTrip[]>
 }
 
 export async function getGroupTripBySlug(slug: string): Promise<GroupTrip | null> {
-  if (!isFirebaseAdminConfigured()) return null;
-  const db = getAdminFirestore();
-  if (!db) return null;
+  return readAdminFirestore(null, async (db) => {
+    const snapshot = await db
+      .collection(GROUP_TRIPS_COLLECTION)
+      .where("slug", "==", slug)
+      .where("active", "==", true)
+      .limit(1)
+      .get();
 
-  const snapshot = await db
-    .collection(GROUP_TRIPS_COLLECTION)
-    .where("slug", "==", slug)
-    .where("active", "==", true)
-    .limit(1)
-    .get();
-
-  if (snapshot.empty) return null;
-  const doc = snapshot.docs[0]!;
-  return mapFirestoreGroupTrip(doc.id, doc.data());
+    if (snapshot.empty) return null;
+    const doc = snapshot.docs[0]!;
+    return mapFirestoreGroupTrip(doc.id, doc.data());
+  });
 }
 
 export async function getAllGroupTripsAdmin(): Promise<GroupTrip[]> {

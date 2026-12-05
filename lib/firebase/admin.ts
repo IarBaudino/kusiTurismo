@@ -4,6 +4,7 @@ import { getFirestore, type Firestore } from "firebase-admin/firestore";
 
 let adminApp: App | null = null;
 let adminInitFailed = false;
+let adminAuthRejected = false;
 
 function normalizePrivateKey(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
@@ -48,8 +49,34 @@ function getAdminApp(): App | null {
 }
 
 export function getAdminFirestore(): Firestore | null {
+  if (adminAuthRejected) return null;
   const app = getAdminApp();
   return app ? getFirestore(app) : null;
+}
+
+export function noteFirebaseAdminQueryError(error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  if (/UNAUTHENTICATED|invalid authentication|invalid_grant/i.test(message)) {
+    adminAuthRejected = true;
+    console.error("[firebase-admin] credenciales rechazadas; se usa fallback");
+    return;
+  }
+  console.error("[firebase-admin]", error);
+}
+
+export async function readAdminFirestore<T>(
+  fallback: T,
+  fn: (db: Firestore) => Promise<T>
+): Promise<T> {
+  if (adminAuthRejected || !isFirebaseAdminConfigured()) return fallback;
+  const db = getAdminFirestore();
+  if (!db) return fallback;
+  try {
+    return await fn(db);
+  } catch (error) {
+    noteFirebaseAdminQueryError(error);
+    return fallback;
+  }
 }
 
 export function getAdminAuth(): Auth | null {

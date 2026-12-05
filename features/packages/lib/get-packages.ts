@@ -1,4 +1,9 @@
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import {
+  getAdminFirestore,
+  isFirebaseAdminConfigured,
+  noteFirebaseAdminQueryError,
+  readAdminFirestore,
+} from "@/lib/firebase/admin";
 import type { ExcursionPackage } from "@/types/catalog";
 import {
   mapFirestorePackage,
@@ -22,7 +27,7 @@ export async function getActivePackages(): Promise<ExcursionPackage[]> {
       .map((doc) => mapFirestorePackage(doc.id, doc.data()))
       .sort((a, b) => a.title.localeCompare(b.title, "es"));
   } catch (error) {
-    console.error("[packages] no se pudieron listar", error);
+    noteFirebaseAdminQueryError(error);
     return [];
   }
 }
@@ -44,20 +49,18 @@ export async function getHomeFeaturedPackages(limit = 6): Promise<ExcursionPacka
 }
 
 export async function getPackageBySlug(slug: string): Promise<ExcursionPackage | null> {
-  if (!isFirebaseAdminConfigured()) return null;
-  const db = getAdminFirestore();
-  if (!db) return null;
+  return readAdminFirestore(null, async (db) => {
+    const snapshot = await db
+      .collection(PACKAGES_COLLECTION)
+      .where("slug", "==", slug)
+      .where("active", "==", true)
+      .limit(1)
+      .get();
 
-  const snapshot = await db
-    .collection(PACKAGES_COLLECTION)
-    .where("slug", "==", slug)
-    .where("active", "==", true)
-    .limit(1)
-    .get();
-
-  if (snapshot.empty) return null;
-  const doc = snapshot.docs[0]!;
-  return mapFirestorePackage(doc.id, doc.data());
+    if (snapshot.empty) return null;
+    const doc = snapshot.docs[0]!;
+    return mapFirestorePackage(doc.id, doc.data());
+  });
 }
 
 export async function getAllPackagesAdmin(): Promise<ExcursionPackage[]> {

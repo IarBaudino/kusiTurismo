@@ -1,5 +1,5 @@
 import { DEFAULT_SITE_SETTINGS } from "@/lib/site-settings/defaults";
-import { getAdminFirestore, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { readAdminFirestore } from "@/lib/firebase/admin";
 import { detectMediaType } from "@/lib/media/detect-media-type";
 import type { HeroMediaItem, SiteSettings } from "@/types/site-settings";
 
@@ -97,15 +97,9 @@ function mergeSettings(partial: Partial<SiteSettings> & { hero?: Partial<HeroFir
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
-  if (!isFirebaseAdminConfigured()) {
-    return DEFAULT_SITE_SETTINGS;
-  }
-
-  const db = getAdminFirestore();
-  if (!db) return DEFAULT_SITE_SETTINGS;
-
-  const doc = await db.collection(SITE_SETTINGS_COLLECTION).doc(SITE_SETTINGS_DOC).get();
-  if (!doc.exists) return DEFAULT_SITE_SETTINGS;
-
-  return mergeSettings(doc.data() as Partial<SiteSettings>);
+  return readAdminFirestore(DEFAULT_SITE_SETTINGS, async (db) => {
+    const doc = await db.collection(SITE_SETTINGS_COLLECTION).doc(SITE_SETTINGS_DOC).get();
+    if (!doc.exists) return DEFAULT_SITE_SETTINGS;
+    return mergeSettings(doc.data() as Partial<SiteSettings>);
+  });
 }
